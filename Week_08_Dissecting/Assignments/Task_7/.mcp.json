@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "task7-demo": {
+      "type": "local",
+      "command": "./.venv/bin/python",
+      "args": ["server.py"]
+    }
+  }
+}
