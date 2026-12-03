@@ -19,3 +19,29 @@
 ## Task 4
 - Awarded: 1b
 - Commentary: analysis is okay; but for significance in differences statistical tests should be used (consider parametric and non-parametric types)
+
+# Week 04 Requirements
+- Awarded: 5b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 5b
+- Commentary: you're first to use nix, it's always nice to see something a bit different; 4-layer quality control per single iteration is superb; good that you cap iteration count; design choices section in report is much appreciated; some extra features about the output document I appreciate - preface, remark about AI generation, glossary, overview, keywords (pretty unique), area (but this should be also field of each requirement, not just heading - when you look at a specific requirement and want to know its area, you have to scroll upwards and hope that you visually do not miss a heading), coverage appendix (pretty interesting), review log; character-wise checks of quotes are nice anti-hallucation guard (i.e. anti-'bullshit', as per 'ChatGPT' is bullshit); map-reduce with Send is nice; cool that your output is also stored as a JSON for later automated processing
+- Breakdown:
+
+| SPEC | IS_MET | POINTS | COMMENTARY |
+|---|---|---|---|
+| ANS1. At least 3 agentic (LLM-invoking) nodes | Yes | 0.4 | |
+| ANS2. At least 1 deterministic (non-AI) node | Yes | 0.4 | |
+| ANS3. At least 1 feedback loop | Yes | 0.4 | |
+| ANS4. At least 3 different LLM models | Yes | 0.4 | |
+| ANS5. Implemented in Python's LangGraph framework | Yes | 0.4 | |
+| OS1. Single structured document | Yes | 0.33 | |
+| OS2. Unique identification of each requirement | Yes | 0.33 | |
+| OS3. No (semantically) duplicate requirements | Yes | 0.33 | |
+| OS4. Tracing - for each requirement, from which input documents was it derived? | Yes | 0.33 | |
+| OS5. Each requirement should have a short descriptive name and a paragraph-long explanation | Yes | 0.33 | |
+| OS6. Each requirement should have assigned its priority; priority scale should be explained in the document | Yes | 0.33 | |
+| OS7. Consistency across requirements - consistent language and vocabulary, no semantically contradictive/conflicting requirements | Yes | 0.33 | |
+| OS8. Completeness - Make sure not to ignore requirements from the input documents | Yes | 0.33 | |
+| OS9. Blacklist - if an identified requirement is discarded because it is confiting, or nonsensical, it should also be recorded in separate section with explanation why it was discarded | Yes | 0.33 | |
