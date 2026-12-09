@@ -1,0 +1,93 @@
+{
+  "assignment": "Task 2 - four questions, re-answered concisely with measured tokens/inference time",
+  "questions_source": "data/questions.csv",
+  "evidence_source": "data/dragon-rider/",
+  "results": [
+    {
+      "question_id": 1,
+      "question": "Why is the @Autowired DragonRider field null in my RuneProvider (DragonRoost) when HeraldServlet calls getDragonRider(), despite declaring a <bean id=\"dragon-rider\">?",
+      "answer": "The field is null because `HeraldServlet.init()` gets the RuneProvider via `Class.forName(className).newInstance()`. That reflectively created `DragonRoost` is not a Spring bean, so Spring never processes its `@Autowired` field. The `<bean id=\"dragon-rider\">` in web.xml is a different instance in a different context — hence the null.\n\nPrimary fix: drop the `@Autowired` field and construct the `DragonRider` inside `getDragonRider()`:\n\n```java\n@Override\npublic DragonRider getDragonRider() {\n    AnnotationConfigWebApplicationContext context = new AnnotationConfigWebApplicationContext();\n    context.register(DragonRider.class);\n    context.refresh();\n    return context.getBean(DragonRider.class);\n}\n```\n\nAlternative one-liner: add `SpringBeanAutowiringSupport.processInjectionBasedOnCurrentContext(this);` to the `DragonRoost` constructor (requires `ContextLoaderListener` to have already started).",
+      "evidence": [
+        "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+        "dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java"
+      ],
+      "metrics": {
+        "tokens": {
+          "input": 678,
+          "output": 210,
+          "total": 888,
+          "reasoning": 284,
+          "cache_read": 6656,
+          "cache_write": 0
+        },
+        "inference_time_ms": 3890
+      }
+    },
+    {
+      "question_id": 2,
+      "question": "We use DRAGONRIDER with the Spring JDBC store in several apps on the same environment (DEV/UAT). How can TestFeature be ON for App1 and OFF for App2 in DEV?",
+      "answer": "1. Give each application an identifier — e.g. its web context name or a property `applicationName` (in Spring Boot, set it in `application.properties`).\n\n2. Implement a custom flipping strategy by extending `RevolvingDoctrine` (`dragon-rider-core/src/main/java/org/dragonrider/strategy/RevolvingDoctrine.java`), which implements `ToggleDoctrine.evaluate(featureName, RelicVault store, ToggleContext executionContext)`. In `evaluate()`, read the feature's custom property `grantedApplications` from the store and compare it with the current application name:\n\n```java\npublic class AppDoctrine extends RevolvingDoctrine {\n    private final String currentApplicationName = /* web context name / property */;\n\n    @Override\n    public boolean evaluate(String featureName, RelicVault store, ToggleContext ctx) {\n        String granted = store.read(featureName).getCustomProperties()\n                .get(\"grantedApplications\").getValue().toString();\n        return Arrays.asList(granted.split(\",\")).contains(currentApplicationName);\n    }\n}\n```\n\n3. Configure the feature in `dragon-rider.xml`:\n\n```xml\n<feature uid=\"TestFeature\" enable=\"true\" description=\"description\">\n  <custom-properties>\n    <property name=\"grantedApplications\" value=\"App1\"/>\n  </custom-properties>\n  <flipstrategy class=\"com.acme.AppDoctrine\"/>\n</feature>\n```\n\n`TestFeature` is now ON only for App1 and OFF for App2, even in the same DEV environment.",
+      "evidence": [
+        "dragon-rider-core/src/main/java/org/dragonrider/strategy/RevolvingDoctrine.java",
+        "dragon-rider-core/src/main/java/org/dragonrider/core/ToggleDoctrine.java",
+        "dragon-rider-core/src/main/java/org/dragonrider/core/ToggleContext.java",
+        "dragon-rider-core/src/test/resources/dragon-rider.xml"
+      ],
+      "metrics": {
+        "tokens": {
+          "input": 2405,
+          "output": 321,
+          "total": 2726,
+          "reasoning": 255,
+          "cache_read": 8448,
+          "cache_write": 0
+        },
+        "inference_time_ms": 3902
+      }
+    },
+    {
+      "question_id": 3,
+      "question": "How can I access and inject rules into the stylesheet of a table rendered by the DRAGONRIDER dependency (IntelliJ)?",
+      "answer": "The console's CSS/HTML isn't in your webapp — it's packaged inside the `dragon-rider-web` JAR (`dragon-rider-web/src/main/resources/`), served from the classpath by the servlet (`ConsoleRenderer.renderResources`, `HeraldServlet`, `dragon-rider-web/pom.xml` with `<packaging>jar</packaging>`). This was a 2013 design choice so the console works fully offline, no internet required. There's no stylesheet in your project to modify or inject into — hence IntelliJ shows nothing editable.\n\nTo change it, update the library source: fork the repo on your account, run `mvn clean install` (skip the 10k+ tests with `-Dmaven.test.skip=true`, but it still takes ~12 min), edit the CSS in `dragon-rider-web/src/main/resources/`, change your project's dependency from 1.7.2 to `1.8-SNAPSHOT`, `clean install` dragon-rider-web, then open a pull request so everyone benefits.\n\nIf you know exactly what's missing from the CSS, also update the existing issue — maintainers can release it as 1.7.3.",
+      "evidence": [
+        "dragon-rider-web/pom.xml",
+        "dragon-rider-web/src/main/resources/dragon-rider-embedded.css",
+        "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java",
+        "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java"
+      ],
+      "metrics": {
+        "tokens": {
+          "input": 2327,
+          "output": 247,
+          "total": 2574,
+          "reasoning": 1336,
+          "cache_read": 4608,
+          "cache_write": 0
+        },
+        "inference_time_ms": 8527
+      }
+    },
+    {
+      "question_id": 4,
+      "question": "Why is no schema created in my Spring Boot app using the JDBC stores, resulting in BadSqlGrammarException?",
+      "answer": "DRAGONRIDER does not create the schema automatically. `autoCreate(true)` only auto-creates missing features at runtime — it has nothing to do with DB tables.\n\nCall `createSchema()` yourself on each JDBC store in the `@Bean` (these methods exist in `dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/`; see also `DragonRider.createSchema()` in dragon-rider-core):\n```kotlin\ndragonrider.relicVault = TreasuryLedger().apply {\n    setDataSource(source)\n    createSchema()\n}\ndragonrider.propertiesStore = CustodyLedger().apply {\n    setDataSource(source)\n    createSchema()\n}\ndragonrider.eventRepository = AuditLedger(source).apply { createSchema() }\n```\n\nThe `BadSqlGrammarException` is because the `DRAGONRIDER_FEATURES` table (and the other `DRAGONRIDER_*` tables) do not exist yet. After this, all tables and features will work fine.",
+      "evidence": [
+        "dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+        "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+        "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java",
+        "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java"
+      ],
+      "metrics": {
+        "tokens": {
+          "input": 1887,
+          "output": 227,
+          "total": 2114,
+          "reasoning": 571,
+          "cache_read": 5120,
+          "cache_write": 0
+        },
+        "inference_time_ms": 4958
+      }
+    }
+  ]
+}

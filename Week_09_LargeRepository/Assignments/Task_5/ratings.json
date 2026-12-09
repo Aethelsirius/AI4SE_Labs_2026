@@ -1,0 +1,112 @@
+{
+  "setups": [
+    {
+      "name": "Basic",
+      "source": "Assignments/Task_1/answers.json",
+      "ratings": [
+        {
+          "question_id": 1,
+          "score": 9,
+          "reason": "Correctly explains that reflection creates a provider outside Spring, so its @Autowired field is not injected; gives relevant fixes."
+        },
+        {
+          "question_id": 2,
+          "score": 8,
+          "reason": "Offers a sound app-specific ToggleDoctrine design, but the implementation is more complicated than needed and includes a distracting fallback."
+        },
+        {
+          "question_id": 3,
+          "score": 8,
+          "reason": "Accurately locates the CSS in dependency resources and explains how it is served; the many alternatives make the answer harder to follow."
+        },
+        {
+          "question_id": 4,
+          "score": 9,
+          "reason": "Clearly distinguishes feature auto-creation from database schema creation and identifies the explicit createSchema calls."
+        }
+      ],
+      "average": 8.5
+    },
+    {
+      "name": "Rude prompt",
+      "source": "Assignments/Task_2/answers.json",
+      "ratings": [
+        {
+          "question_id": 1,
+          "score": 8,
+          "reason": "Identifies the Spring-injection issue and gives a relevant remedy, though with less explanation than the strongest answers."
+        },
+        {
+          "question_id": 2,
+          "score": 7,
+          "reason": "Suggests per-application evaluation with a custom strategy, but the example is less complete and robust."
+        },
+        {
+          "question_id": 3,
+          "score": 8,
+          "reason": "Correctly explains that the console assets are packaged in the dependency and recommends changing the library source."
+        },
+        {
+          "question_id": 4,
+          "score": 9,
+          "reason": "Correctly explains that autoCreate does not create tables and shows explicit schema-creation calls."
+        }
+      ],
+      "average": 8.0
+    },
+    {
+      "name": "AGENTS.md",
+      "source": "Assignments/Task_3/answers.json",
+      "ratings": [
+        {
+          "question_id": 1,
+          "score": 9,
+          "reason": "Traces the reflection-created provider precisely and gives practical ways to supply the DragonRider instance."
+        },
+        {
+          "question_id": 2,
+          "score": 9,
+          "reason": "Strongly explains global feature state and presents a specific app-id-in-ToggleContext strategy with supporting repository patterns."
+        },
+        {
+          "question_id": 3,
+          "score": 7.5,
+          "reason": "Provides useful resource and serving details, but mixes console implementations and gives lengthy override guidance that needs careful verification."
+        },
+        {
+          "question_id": 4,
+          "score": 9,
+          "reason": "Accurately explains autoCreate versus schema creation and identifies the relevant stores and API."
+        }
+      ],
+      "average": 8.625
+    },
+    {
+      "name": "AGENTS.md + grep",
+      "source": "Assignments/Task_4/answers.json",
+      "ratings": [
+        {
+          "question_id": 1,
+          "score": 9,
+          "reason": "Concise, evidence-based diagnosis and a direct fix using the servlet's DragonRider setter."
+        },
+        {
+          "question_id": 2,
+          "score": 6,
+          "reason": "The answer is concise, but using the server-host context key to represent application identity is less clear and more fragile than a dedicated app-id strategy."
+        },
+        {
+          "question_id": 3,
+          "score": 8,
+          "reason": "Clearly identifies the embedded console's stylesheet, classpath loading, and caching; the proposed override still depends on resource resolution."
+        },
+        {
+          "question_id": 4,
+          "score": 9,
+          "reason": "Correctly identifies explicit schema creation and adds a useful database-dialect caveat."
+        }
+      ],
+      "average": 8.0
+    }
+  ]
+}
